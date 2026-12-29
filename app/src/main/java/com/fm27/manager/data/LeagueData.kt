@@ -181,67 +181,121 @@ object LeagueData {
         ClubSeed("ent", "Virtus Entella", "ENT", 66, "#66B2FF", "#003366", "Comunale", 5587, 6.5)
     )
 
-    // Star real-world players seeded into major clubs
+    // Star real-world players seeded into major clubs (Updated 2026/27 transfers — Transfermarkt reference)
     private val starPlayers = listOf(
         // EPL Stars
         StarSeed("mci", "Erling Haaland", "ST", PositionGroup.FWD, 92, 95, 26, "Norway"),
         StarSeed("mci", "Rodri", "CDM", PositionGroup.MID, 91, 92, 30, "Spain"),
         StarSeed("mci", "Phil Foden", "CAM", PositionGroup.MID, 89, 92, 26, "England"),
-        StarSeed("mci", "Josko Gvardiol", "CB", PositionGroup.DEF, 86, 90, 24, "Croatia"),
+        StarSeed("mci", "Enzo Fernández", "CM", PositionGroup.MID, 86, 90, 25, "Argentina"),
+        StarSeed("mci", "Elliot Anderson", "CM", PositionGroup.MID, 83, 89, 24, "England"),
+        StarSeed("mci", "Ayyoub Bouaddi", "CM", PositionGroup.MID, 79, 92, 19, "France"),
+        StarSeed("mci", "Iliman Ndiaye", "LW", PositionGroup.FWD, 82, 85, 26, "Senegal"),
+        StarSeed("mci", "Josko Gvardiol", "CB", PositionGroup.DEF, 87, 90, 24, "Croatia"),
         StarSeed("mci", "Ederson", "GK", PositionGroup.GK, 88, 88, 33, "Brazil"),
+
         StarSeed("ars", "Bukayo Saka", "RW", PositionGroup.FWD, 89, 93, 25, "England"),
         StarSeed("ars", "Martin Ødegaard", "CAM", PositionGroup.MID, 89, 91, 27, "Norway"),
         StarSeed("ars", "Declan Rice", "CDM", PositionGroup.MID, 88, 90, 27, "England"),
-        StarSeed("ars", "William Saliba", "CB", PositionGroup.DEF, 88, 92, 25, "France"),
+        StarSeed("ars", "Bruno Guimarães", "CM", PositionGroup.MID, 87, 89, 28, "Brazil"),
+        StarSeed("ars", "Viktor Gyökeres", "ST", PositionGroup.FWD, 87, 89, 28, "Sweden"),
+        StarSeed("ars", "William Saliba", "CB", PositionGroup.DEF, 89, 92, 25, "France"),
         StarSeed("ars", "David Raya", "GK", PositionGroup.GK, 86, 87, 31, "Spain"),
-        StarSeed("liv", "Mohamed Salah", "RW", PositionGroup.FWD, 89, 89, 34, "Egypt"),
-        StarSeed("liv", "Virgil van Dijk", "CB", PositionGroup.DEF, 88, 88, 35, "Netherlands"),
+
+        StarSeed("liv", "Alexander Isak", "ST", PositionGroup.FWD, 88, 91, 27, "Sweden"),
+        StarSeed("liv", "Florian Wirtz", "CAM", PositionGroup.MID, 89, 95, 23, "Germany"),
+        StarSeed("liv", "Bradley Barcola", "LW", PositionGroup.FWD, 86, 92, 24, "France"),
         StarSeed("liv", "Alexis Mac Allister", "CM", PositionGroup.MID, 87, 89, 27, "Argentina"),
-        StarSeed("liv", "Trent Alexander-Arnold", "RB", PositionGroup.DEF, 87, 89, 28, "England"),
+        StarSeed("liv", "Jeremie Frimpong", "RB", PositionGroup.DEF, 85, 88, 25, "Netherlands"),
+        StarSeed("liv", "Ronald Araújo", "CB", PositionGroup.DEF, 85, 88, 27, "Uruguay"),
+        StarSeed("liv", "Virgil van Dijk", "CB", PositionGroup.DEF, 88, 88, 35, "Netherlands"),
         StarSeed("liv", "Alisson Becker", "GK", PositionGroup.GK, 89, 89, 34, "Brazil"),
-        StarSeed("che", "Cole Palmer", "CAM", PositionGroup.MID, 88, 93, 24, "England"),
-        StarSeed("che", "Enzo Fernández", "CM", PositionGroup.MID, 84, 88, 25, "Argentina"),
-        StarSeed("che", "Moisés Caicedo", "CDM", PositionGroup.MID, 85, 89, 24, "Ecuador"),
+
+        StarSeed("che", "Cole Palmer", "CAM", PositionGroup.MID, 89, 93, 24, "England"),
+        StarSeed("che", "Morgan Rogers", "CAM", PositionGroup.MID, 85, 91, 24, "England"),
+        StarSeed("che", "Moisés Caicedo", "CDM", PositionGroup.MID, 86, 90, 24, "Ecuador"),
+        StarSeed("che", "Maxence Lacroix", "CB", PositionGroup.DEF, 83, 87, 26, "France"),
+        StarSeed("che", "Estêvão", "RW", PositionGroup.FWD, 81, 93, 19, "Brazil"),
+        StarSeed("che", "Liam Delap", "ST", PositionGroup.FWD, 80, 88, 23, "England"),
+        StarSeed("che", "Emiliano Martínez", "GK", PositionGroup.GK, 87, 87, 34, "Argentina"),
+
         StarSeed("mun", "Bruno Fernandes", "CAM", PositionGroup.MID, 87, 87, 32, "Portugal"),
-        StarSeed("mun", "Kobbie Mainoo", "CM", PositionGroup.MID, 81, 90, 21, "England"),
+        StarSeed("mun", "Matheus Cunha", "ST", PositionGroup.FWD, 84, 87, 27, "Brazil"),
+        StarSeed("mun", "Carlos Baleba", "CDM", PositionGroup.MID, 83, 91, 22, "Cameroon"),
+        StarSeed("mun", "Kobbie Mainoo", "CM", PositionGroup.MID, 82, 90, 21, "England"),
         StarSeed("mun", "Lisandro Martínez", "CB", PositionGroup.DEF, 84, 86, 28, "Argentina"),
-        StarSeed("tot", "Son Heung-min", "LW", PositionGroup.FWD, 86, 86, 34, "South Korea"),
+
+        StarSeed("tot", "Sandro Tonali", "CM", PositionGroup.MID, 86, 89, 26, "Italy"),
+        StarSeed("tot", "Mateus Fernandes", "CM", PositionGroup.MID, 82, 89, 22, "Portugal"),
+        StarSeed("tot", "Savinho", "RW", PositionGroup.FWD, 83, 90, 22, "Brazil"),
         StarSeed("tot", "James Maddison", "CAM", PositionGroup.MID, 84, 85, 30, "England"),
-        StarSeed("new", "Alexander Isak", "ST", PositionGroup.FWD, 86, 90, 27, "Sweden"),
-        StarSeed("new", "Bruno Guimarães", "CM", PositionGroup.MID, 86, 88, 28, "Brazil"),
+        StarSeed("tot", "Andy Robertson", "LB", PositionGroup.DEF, 83, 83, 32, "Scotland"),
+
         StarSeed("avl", "Ollie Watkins", "ST", PositionGroup.FWD, 85, 86, 30, "England"),
-        StarSeed("avl", "Emiliano Martínez", "GK", PositionGroup.GK, 87, 87, 34, "Argentina"),
+        StarSeed("avl", "Leon Goretzka", "CM", PositionGroup.MID, 83, 83, 31, "Germany"),
+        StarSeed("avl", "Alejandro Garnacho", "LW", PositionGroup.FWD, 82, 89, 22, "Argentina"),
+
         // La Liga Stars
         StarSeed("rma", "Kylian Mbappé", "ST", PositionGroup.FWD, 93, 96, 27, "France"),
         StarSeed("rma", "Vinícius Júnior", "LW", PositionGroup.FWD, 92, 95, 26, "Brazil"),
         StarSeed("rma", "Jude Bellingham", "CAM", PositionGroup.MID, 91, 96, 23, "England"),
         StarSeed("rma", "Federico Valverde", "CM", PositionGroup.MID, 89, 91, 28, "Uruguay"),
+        StarSeed("rma", "Bernardo Silva", "CAM", PositionGroup.MID, 87, 87, 32, "Portugal"),
+        StarSeed("rma", "Yan Diomande", "RW", PositionGroup.FWD, 83, 93, 20, "Ivory Coast"),
+        StarSeed("rma", "Trent Alexander-Arnold", "RB", PositionGroup.DEF, 87, 89, 28, "England"),
+        StarSeed("rma", "Ibrahima Konaté", "CB", PositionGroup.DEF, 86, 89, 27, "France"),
+        StarSeed("rma", "Dean Huijsen", "CB", PositionGroup.DEF, 82, 91, 21, "Spain"),
         StarSeed("rma", "Thibaut Courtois", "GK", PositionGroup.GK, 90, 90, 34, "Belgium"),
-        StarSeed("fcb", "Lamine Yamal", "RW", PositionGroup.FWD, 88, 97, 19, "Spain"),
+
+        StarSeed("fcb", "Lamine Yamal", "RW", PositionGroup.FWD, 89, 97, 19, "Spain"),
         StarSeed("fcb", "Pedri", "CM", PositionGroup.MID, 88, 93, 24, "Spain"),
         StarSeed("fcb", "Gavi", "CM", PositionGroup.MID, 84, 91, 22, "Spain"),
-        StarSeed("fcb", "Robert Lewandowski", "ST", PositionGroup.FWD, 87, 87, 38, "Poland"),
-        StarSeed("fcb", "Raphinha", "LW", PositionGroup.FWD, 87, 88, 29, "Brazil"),
-        StarSeed("atm", "Julián Álvarez", "ST", PositionGroup.FWD, 87, 91, 26, "Argentina"),
-        StarSeed("atm", "Antoine Griezmann", "CAM", PositionGroup.MID, 86, 86, 35, "France"),
+        StarSeed("fcb", "Raphinha", "LW", PositionGroup.FWD, 88, 89, 29, "Brazil"),
+        StarSeed("fcb", "Anthony Gordon", "LW", PositionGroup.FWD, 84, 88, 25, "England"),
+        StarSeed("fcb", "Gabriel Jesus", "ST", PositionGroup.FWD, 83, 84, 29, "Brazil"),
+
+        StarSeed("atm", "Julián Álvarez", "ST", PositionGroup.FWD, 88, 92, 26, "Argentina"),
+        StarSeed("atm", "Jonathan David", "ST", PositionGroup.FWD, 83, 86, 26, "Canada"),
+        StarSeed("atm", "Antoine Griezmann", "CAM", PositionGroup.MID, 85, 85, 35, "France"),
         StarSeed("atm", "Jan Oblak", "GK", PositionGroup.GK, 88, 88, 33, "Slovenia"),
+
         StarSeed("ath", "Nico Williams", "LW", PositionGroup.FWD, 86, 91, 24, "Spain"),
         StarSeed("vil", "Álex Baena", "CAM", PositionGroup.MID, 83, 88, 25, "Spain"),
+        StarSeed("bet", "Dani Ceballos", "CM", PositionGroup.MID, 80, 81, 30, "Spain"),
+        StarSeed("val", "Harvey Elliott", "CAM", PositionGroup.MID, 80, 87, 23, "England"),
+
         // Serie A Stars
         StarSeed("int", "Lautaro Martínez", "ST", PositionGroup.FWD, 89, 91, 29, "Argentina"),
         StarSeed("int", "Nicolò Barella", "CM", PositionGroup.MID, 88, 90, 29, "Italy"),
         StarSeed("int", "Alessandro Bastoni", "CB", PositionGroup.DEF, 88, 91, 27, "Italy"),
         StarSeed("int", "Hakan Çalhanoğlu", "CDM", PositionGroup.MID, 86, 86, 32, "Turkey"),
-        StarSeed("acm", "Rafael Leão", "LW", PositionGroup.FWD, 87, 90, 27, "Portugal"),
-        StarSeed("acm", "Christian Pulisic", "RW", PositionGroup.FWD, 85, 87, 28, "USA"),
+        StarSeed("int", "Curtis Jones", "CM", PositionGroup.MID, 82, 86, 25, "England"),
+        StarSeed("int", "John Stones", "CB", PositionGroup.DEF, 84, 84, 32, "England"),
+        StarSeed("int", "Djed Spence", "RB", PositionGroup.DEF, 80, 84, 26, "England"),
+
+        StarSeed("acm", "Gonçalo Ramos", "ST", PositionGroup.FWD, 84, 88, 25, "Portugal"),
+        StarSeed("acm", "Christian Pulisic", "RW", PositionGroup.FWD, 86, 88, 28, "USA"),
+        StarSeed("acm", "Diego Moreira", "LW", PositionGroup.FWD, 81, 89, 22, "Portugal"),
+        StarSeed("acm", "Omari Hutchinson", "RW", PositionGroup.FWD, 79, 86, 23, "England"),
         StarSeed("acm", "Mike Maignan", "GK", PositionGroup.GK, 87, 88, 31, "France"),
-        StarSeed("juv", "Dušan Vlahović", "ST", PositionGroup.FWD, 85, 88, 26, "Serbia"),
-        StarSeed("juv", "Kenan Yıldız", "LW", PositionGroup.FWD, 81, 91, 21, "Turkey"),
+
+        StarSeed("juv", "Randal Kolo Muani", "ST", PositionGroup.FWD, 84, 87, 28, "France"),
+        StarSeed("juv", "Kenan Yıldız", "LW", PositionGroup.FWD, 83, 92, 21, "Turkey"),
         StarSeed("juv", "Gleison Bremer", "CB", PositionGroup.DEF, 86, 88, 29, "Brazil"),
-        StarSeed("nap", "Scott McTominay", "CM", PositionGroup.MID, 83, 85, 29, "Scotland"),
-        StarSeed("nap", "Romelu Lukaku", "ST", PositionGroup.FWD, 83, 83, 33, "Belgium"),
+        StarSeed("juv", "Jhon Lucumí", "CB", PositionGroup.DEF, 81, 84, 28, "Colombia"),
+        StarSeed("juv", "Kerim Alajbegović", "LW", PositionGroup.FWD, 77, 90, 19, "Bosnia"),
+
+        StarSeed("nap", "Kevin De Bruyne", "CAM", PositionGroup.MID, 87, 87, 35, "Belgium"),
+        StarSeed("nap", "Scott McTominay", "CM", PositionGroup.MID, 84, 86, 29, "Scotland"),
+        StarSeed("nap", "Romelu Lukaku", "ST", PositionGroup.FWD, 82, 82, 33, "Belgium"),
+
         StarSeed("ata", "Ademola Lookman", "LW", PositionGroup.FWD, 85, 87, 29, "Nigeria"),
-        StarSeed("rom", "Paulo Dybala", "CAM", PositionGroup.MID, 85, 85, 33, "Argentina")
+        StarSeed("ata", "Franck Kessié", "CM", PositionGroup.MID, 83, 84, 29, "Ivory Coast"),
+        StarSeed("rom", "Paulo Dybala", "CAM", PositionGroup.MID, 85, 85, 33, "Argentina"),
+        StarSeed("rom", "Rodrigo Mora", "CAM", PositionGroup.MID, 79, 92, 19, "Portugal"),
+        StarSeed("com", "Trevoh Chalobah", "CB", PositionGroup.DEF, 81, 84, 27, "England"),
+        StarSeed("udi", "David Alaba", "CB", PositionGroup.DEF, 81, 81, 34, "Austria"),
+        StarSeed("fio", "Beto", "ST", PositionGroup.FWD, 79, 82, 28, "Portugal")
     )
 
     private val firstNamesByCountry = mapOf(

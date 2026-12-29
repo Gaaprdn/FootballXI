@@ -30,6 +30,7 @@ import com.fm27.manager.ui.theme.FMColors
 @Composable
 fun SquadTacticsScreen(
     save: CareerSave,
+    initialTab: Int = 0,
     onUpdateTactics: (Formation?, Mentality?, PressingIntensity?, PassingStyle?) -> Unit,
     onSwapStarter: (outId: String, inId: String) -> Unit,
     onRenewContract: (String) -> Unit,
@@ -40,7 +41,7 @@ fun SquadTacticsScreen(
         .filter { it.clubId == club.id }
         .sortedWith(compareBy<Player> { it.group.ordinal }.thenByDescending { it.overall })
 
-    var tab by remember { mutableIntStateOf(0) } // 0 = Skuad, 1 = Taktik
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab) } // 0 = Skuad, 1 = Taktik
     var selectedPlayer by remember { mutableStateOf<Player?>(null) }
     var swapOutId by remember { mutableStateOf<String?>(null) }
 
@@ -296,44 +297,13 @@ fun SquadTacticsScreen(
 
     if (selectedPlayer != null) {
         val p = selectedPlayer!!
-        AlertDialog(
-            onDismissRequest = { selectedPlayer = null },
-            containerColor = FMColors.CardBg,
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        Text(p.name, color = FMColors.TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                        Text("${p.position} • ${p.age} th • ${p.nationality}", color = FMColors.TextSecondary, fontSize = 12.sp)
-                    }
-                    RatingBadge(p.overall)
-                }
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Potensi: ${p.potential}  |  Moral: ${p.morale}%  |  Fisik: ${p.fitness}%", color = FMColors.Gold, fontSize = 12.sp)
-                    HorizontalDivider(color = FMColors.Border)
-                    AttrRow("Menyerang", p.attacking, "Operan", p.passing)
-                    AttrRow("Bertahan", p.defending, "Kecepatan", p.pace)
-                    AttrRow("Stamina", p.stamina, "Kiper", p.goalkeeping)
-                    HorizontalDivider(color = FMColors.Border)
-                    Text("Musim Ini: ${p.seasonAppearances} Main • ${p.seasonGoals} Gol • ${p.seasonAssists} Ast • Avg ${"%.2f".format(p.avgRating)}", color = FMColors.TextPrimary, fontSize = 12.sp)
-                    Text("Karir Total: ${p.careerAppearances} Main • ${p.careerGoals} Gol • ${p.careerAssists} Ast", color = FMColors.Cyan, fontSize = 12.sp)
-                    Text("Nilai Pasar: €${"%.1f".format(p.marketValueM)}M • Gaji: €${p.wageK}K/mgg", color = FMColors.TextSecondary, fontSize = 12.sp)
-                }
-            },
-            confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = { onRenewContract(p.id); selectedPlayer = null }) {
-                        Text("Perpanjang", color = FMColors.PitchGreen, fontWeight = FontWeight.Bold)
-                    }
-                    TextButton(onClick = { onSellPlayer(p.id); selectedPlayer = null }) {
-                        Text("Jual", color = FMColors.Red, fontWeight = FontWeight.Bold)
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { selectedPlayer = null }) { Text("Tutup", color = FMColors.TextSecondary) }
-            }
+        PlayerProfileScreen(
+            player = p,
+            club = club,
+            isUserPlayer = true,
+            onBack = { selectedPlayer = null },
+            onRenewContract = { id -> onRenewContract(id) },
+            onSellPlayer = { id -> onSellPlayer(id) }
         )
     }
 }

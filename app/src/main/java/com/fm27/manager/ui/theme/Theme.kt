@@ -6,29 +6,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object FMColors {
-    val BgDark = Color(0xFF0B0F19)
-    val CardBg = Color(0xFF131A26)
-    val CardElevated = Color(0xFF1B2436)
-    val Border = Color(0xFF26324A)
+    val BgDark = Color(0xFF0A141E)
+    val BgTop = Color(0xFF0E1D28)
+    val BgDeep = Color(0xFF071018)
+    val CardBg = Color(0xFF11202B)
+    val CardBgGlass = Color(0xE6132533)
+    val CardElevated = Color(0xFF193040)
+    val Border = Color(0xFF284354)
+    val BorderHighlight = Color(0xFF3A6078)
 
-    val PitchGreen = Color(0xFF00E676)
-    val PitchDark = Color(0xFF103824)
-    val PitchStripe = Color(0xFF14422B)
-    val Cyan = Color(0xFF00B0FF)
-    val Gold = Color(0xFFFFD54F)
-    val Amber = Color(0xFFFFAB00)
-    val Red = Color(0xFFFF5252)
+    val PitchGreen = Color(0xFF18E28D)
+    val PitchGreenSoft = Color(0xFF0EB06D)
+    val PitchDark = Color(0xFF1E6A2C)
+    val PitchStripe = Color(0xFF237733)
+    val Cyan = Color(0xFF2BC4F3)
+    val Teal = Color(0xFF1F9A8A)
+    val Gold = Color(0xFFE5BD55)
+    val Amber = Color(0xFFF5A623)
+    val Orange = Color(0xFFE67E22)
+    val Red = Color(0xFFE5484D)
+    val Purple = Color(0xFF7B57C2)
 
-    val TextPrimary = Color(0xFFF3F6FC)
-    val TextSecondary = Color(0xFF94A3B8)
-    val TextMuted = Color(0xFF64748B)
+    val TextPrimary = Color(0xFFF1F5F9)
+    val TextSecondary = Color(0xFFA0B4C5)
+    val TextMuted = Color(0xFF6B8296)
 }
 
 private val DarkScheme = darkColorScheme(
     primary = FMColors.PitchGreen,
-    onPrimary = Color(0xFF061A0E),
+    onPrimary = Color(0xFF051A10),
     secondary = FMColors.Cyan,
-    onSecondary = Color(0xFF051824),
+    onSecondary = Color(0xFF051A24),
     tertiary = FMColors.Gold,
     background = FMColors.BgDark,
     onBackground = FMColors.TextPrimary,

@@ -101,7 +101,7 @@ fun LeaguesScreen(save: CareerSave) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("${idx + 1}", color = stripeColor, fontWeight = FontWeight.Black, fontSize = 12.sp, modifier = Modifier.width(24.dp))
-                            ClubBadge(c.shortName, c.primaryColorHex, c.secondaryColorHex, 24.dp)
+                            ClubBadge(c.shortName, c.primaryColorHex, c.secondaryColorHex, 24.dp, c.id)
                             Spacer(Modifier.width(6.dp))
                             Text(c.name, color = FMColors.TextPrimary, fontSize = 12.sp, fontWeight = if (isUser) FontWeight.Bold else FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
                             Text("${c.played}", color = FMColors.TextSecondary, fontSize = 11.sp, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)

@@ -13,11 +13,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fm27.manager.data.LeagueData
 import com.fm27.manager.ui.components.ClubBadge
+import com.fm27.manager.ui.components.FMGlassCard
 import com.fm27.manager.ui.components.RatingBadge
 import com.fm27.manager.ui.theme.FMColors
 
@@ -35,6 +39,9 @@ fun NewCareerScreen(
     val filteredClubs = remember(selectedLeagueId) {
         clubs.filter { it.leagueId == selectedLeagueId }.sortedByDescending { it.prestige }
     }
+    val selectedClub = remember(selectedClubId, clubs) {
+        clubs.find { it.id == selectedClubId } ?: filteredClubs.firstOrNull()
+    }
 
     LaunchedEffect(selectedLeagueId) {
         if (filteredClubs.none { it.id == selectedClubId }) {
@@ -42,119 +49,173 @@ fun NewCareerScreen(
         }
     }
 
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(FMColors.BgDark)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Text(
-            text = "FM27 MOBILE",
-            color = FMColors.PitchGreen,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 1.5.sp
-        )
-        Text(
-            text = "Karir Baru • Musim 2026/27 • 3 Negara (Divisi 1 & 2)",
-            color = FMColors.TextSecondary,
-            fontSize = 12.sp
-        )
-
-        Spacer(Modifier.height(14.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(
-                value = managerName,
-                onValueChange = { managerName = it },
-                label = { Text("Nama Manajer") },
-                singleLine = true,
-                modifier = Modifier.weight(1.2f)
-            )
-            OutlinedTextField(
-                value = nationality,
-                onValueChange = { nationality = it },
-                label = { Text("Negara") },
-                singleLine = true,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Text("Pilih Liga (6 Liga Tersedia)", color = FMColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Spacer(Modifier.height(6.dp))
-
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(leagues) { lg ->
-                val active = lg.id == selectedLeagueId
-                FilterChip(
-                    selected = active,
-                    onClick = { selectedLeagueId = lg.id },
-                    label = { Text("${lg.shortName} • ${lg.country}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0F2230), Color(0xFF09151F), Color(0xFF071018))
                 )
-            }
-        }
-
-        Spacer(Modifier.height(10.dp))
-        Text("Pilih Klub", color = FMColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Spacer(Modifier.height(6.dp))
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
+            )
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Left column: Title + Manager Profile + Selected Club Preview + Start Button
+        Column(
+            modifier = Modifier
+                .weight(0.95f)
+                .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(filteredClubs) { club ->
-                val selected = club.id == selectedClubId
-                Row(
+            Text(
+                text = "FM27 MOBILE",
+                color = FMColors.PitchGreen,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.5.sp
+            )
+            Text(
+                text = "Karir Baru • Musim 2026/27 • Update Transfer Terbaru",
+                color = FMColors.TextSecondary,
+                fontSize = 11.sp
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = managerName,
+                    onValueChange = { managerName = it },
+                    label = { Text("Nama Manajer", fontSize = 11.sp) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1.2f)
+                )
+                OutlinedTextField(
+                    value = nationality,
+                    onValueChange = { nationality = it },
+                    label = { Text("Negara", fontSize = 11.sp) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            if (selectedClub != null) {
+                FMGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) FMColors.CardElevated else FMColors.CardBg)
-                        .border(
-                            width = if (selected) 1.5.dp else 1.dp,
-                            color = if (selected) FMColors.PitchGreen else FMColors.Border,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable { selectedClubId = club.id }
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .weight(1f),
+                    borderColor = FMColors.PitchGreen.copy(alpha = 0.5f)
                 ) {
-                    ClubBadge(club.shortName, club.primaryColorHex, club.secondaryColorHex, 40.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(club.name, color = FMColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(
-                            "${club.stadiumName} • Budget €${"%.1f".format(club.transferBudgetM)}M",
-                            color = FMColors.TextSecondary,
-                            fontSize = 11.sp
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ClubBadge(
+                            shortName = selectedClub.shortName,
+                            primaryHex = selectedClub.primaryColorHex,
+                            secondaryHex = selectedClub.secondaryColorHex,
+                            size = 58.dp,
+                            clubId = selectedClub.id
                         )
-                        Text(
-                            "Target: ${club.boardObjective}",
-                            color = FMColors.Gold,
-                            fontSize = 11.sp
-                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                selectedClub.name.uppercase(),
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Black,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                "${selectedClub.stadiumName} • ${selectedClub.country}",
+                                color = FMColors.TextSecondary,
+                                fontSize = 11.sp
+                            )
+                            Text(
+                                "Budget: €${"%.1f".format(selectedClub.transferBudgetM)}M • Prestige ${selectedClub.prestige}",
+                                color = FMColors.Cyan,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                    RatingBadge(club.prestige)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Target Board: ${selectedClub.boardObjective}",
+                        color = FMColors.Gold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            Button(
+                onClick = { onStartCareer(managerName, nationality, selectedClubId) },
+                enabled = !isBusy && selectedClubId.isNotBlank(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = FMColors.PitchGreen)
+            ) {
+                if (isBusy) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = FMColors.BgDark, strokeWidth = 2.5.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Menyiapkan 6 Liga...", color = FMColors.BgDark, fontWeight = FontWeight.Bold)
+                } else {
+                    Text("MULAI KARIR MANAJER", color = Color(0xFF061A0E), fontWeight = FontWeight.Black, fontSize = 14.sp)
                 }
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = { onStartCareer(managerName, nationality, selectedClubId) },
-            enabled = !isBusy && selectedClubId.isNotBlank(),
+        // Right column: League Filter Chips + Club List with real Transfermarkt logos
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = FMColors.PitchGreen)
+                .weight(1.15f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (isBusy) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), color = FMColors.BgDark, strokeWidth = 2.5.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("Menyiapkan 6 Liga...", color = FMColors.BgDark, fontWeight = FontWeight.Bold)
-            } else {
-                Text("MULAI KARIR MANAJER", color = FMColors.BgDark, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(leagues) { lg ->
+                    val active = lg.id == selectedLeagueId
+                    FilterChip(
+                        selected = active,
+                        onClick = { selectedLeagueId = lg.id },
+                        label = { Text("${lg.shortName} • ${lg.country}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                    )
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items(filteredClubs) { club ->
+                    val selected = club.id == selectedClubId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (selected) FMColors.CardElevated else FMColors.CardBg)
+                            .border(
+                                width = if (selected) 1.5.dp else 1.dp,
+                                color = if (selected) FMColors.PitchGreen else FMColors.Border,
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable { selectedClubId = club.id }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ClubBadge(club.shortName, club.primaryColorHex, club.secondaryColorHex, 34.dp, club.id)
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(club.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                            Text(
+                                "Budget €${"%.1f".format(club.transferBudgetM)}M • ${club.boardObjective}",
+                                color = FMColors.TextSecondary,
+                                fontSize = 10.sp,
+                                maxLines = 1
+                            )
+                        }
+                        RatingBadge(club.prestige)
+                    }
+                }
             }
         }
     }

@@ -180,50 +180,18 @@ fun TransfersScreen(
         val p = selectedPlayer!!
         val isFree = p.clubId == null
         val seller = clubMap[p.clubId]
-        AlertDialog(
-            onDismissRequest = { selectedPlayer = null },
-            containerColor = FMColors.CardBg,
-            title = { Text(p.name, color = FMColors.TextPrimary, fontWeight = FontWeight.ExtraBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${p.position} • ${p.age} th • OVR ${p.overall} • POT ${if (p.isScouted) p.potential else "??"}", color = FMColors.Gold, fontSize = 12.sp)
-                    Text("Klub saat ini: ${seller?.name ?: "Free Agent"}", color = FMColors.TextSecondary, fontSize = 12.sp)
-                    if (!isFree) {
-                        OutlinedTextField(
-                            value = bidText,
-                            onValueChange = { bidText = it },
-                            label = { Text("Tawaran Transfer (€ Juta)") },
-                            singleLine = true
-                        )
-                        Text("Budget tersedia: €${"%.1f".format(club.transferBudgetM)}M", color = FMColors.PitchGreen, fontSize = 11.sp)
-                    } else {
-                        Text("Pemain berstatus bebas transfer. Bisa direkrut gratis!", color = FMColors.PitchGreen, fontSize = 12.sp)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { onScoutPlayer(p.id) }) {
-                            Text("Scout", color = FMColors.Cyan, fontSize = 12.sp)
-                        }
-                        OutlinedButton(onClick = { onToggleShortlist(p.id) }) {
-                            Text(if (p.id in save.shortlistPlayerIds) "Hapus ★" else "Shortlist ★", color = FMColors.Gold, fontSize = 12.sp)
-                        }
-                    }
-                }
+        PlayerProfileScreen(
+            player = p,
+            club = seller,
+            isUserPlayer = false,
+            onBack = { selectedPlayer = null },
+            onBuyPlayer = { id, value ->
+                onBuyPlayer(id, if (isFree) 0.0 else value)
+                selectedPlayer = null
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val bid = if (isFree) 0.0 else (bidText.replace(",", ".").toDoubleOrNull() ?: p.marketValueM)
-                        onBuyPlayer(p.id, bid)
-                        selectedPlayer = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = FMColors.PitchGreen)
-                ) {
-                    Text(if (isFree) "REKRUT GRATIS" else "AJUKAN TAWARAN", color = FMColors.BgDark, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { selectedPlayer = null }) { Text("Batal", color = FMColors.TextSecondary) }
-            }
+            onScoutPlayer = { onScoutPlayer(it) },
+            onToggleShortlist = { onToggleShortlist(it) },
+            isShortlisted = p.id in save.shortlistPlayerIds
         )
     }
 }

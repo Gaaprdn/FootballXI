@@ -51,7 +51,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     val delayMs = when (speed) {
                         1 -> 550L
-                        2 -> 240L
+                        2 -> 250L
+                        3 -> 120L
                         4 -> 75L
                         else -> 550L
                     }
@@ -131,7 +132,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
         val home = save.clubs.find { it.id == fixture.homeClubId } ?: return
         val away = save.clubs.find { it.id == fixture.awayClubId } ?: return
-        _matchSpeed.value = 1
+        _matchSpeed.value = 0 // Paused until user finishes or skips Prematch intro
         _liveMatch.value = MatchEngine.createLiveMatch(fixture, home, away, save.players, save.userClubId)
     }
 
@@ -143,7 +144,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val match = _liveMatch.value ?: return
         _liveMatch.value = match.copy(
             userMentality = mentality,
-            events = (listOf(MatchEvent(match.minute, "INFO", "Instruksi taktik: Mentalitas diubah ke ${mentality.label}.")) + match.events).take(60)
+            lastTacticToast = "MENTALITAS: ${mentality.label.uppercase()}",
+            lastTacticToastMinutes = 6,
+            events = (listOf(
+                MatchEvent(
+                    minute = match.minute,
+                    type = "INFO",
+                    text = "Instruksi taktik: Mentalitas diubah ke ${mentality.label}.",
+                    isHome = match.isUserHome,
+                    tag = "INSTRUKSI"
+                )
+            ) + match.events).take(60)
         )
     }
 
@@ -152,7 +163,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _liveMatch.value = match.copy(
             activeShout = shout,
             shoutBoostMinutes = 8,
-            events = (listOf(MatchEvent(match.minute, "INFO", "Teriakan pinggir lapangan: \"$shout\"! Semangat pemain meningkat.")) + match.events).take(60)
+            lastTacticToast = shout.uppercase(),
+            lastTacticToastMinutes = 6,
+            events = (listOf(
+                MatchEvent(
+                    minute = match.minute,
+                    type = "INFO",
+                    text = "Teriakan pinggir lapangan: \"$shout\"! Semangat pemain meningkat.",
+                    isHome = match.isUserHome,
+                    tag = "TERIAKAN"
+                )
+            ) + match.events).take(60)
         )
     }
 

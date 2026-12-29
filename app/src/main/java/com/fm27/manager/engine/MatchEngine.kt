@@ -121,23 +121,41 @@ object MatchEngine {
         val pReds = state.playerReds.toMutableMap()
         val pRatings = state.playerRatings.toMutableMap()
 
+        var lastGoalScorer = state.lastGoalScorer
+        var lastGoalClubName = state.lastGoalClubName
+        var lastGoalClubId = state.lastGoalClubId
+        var lastGoalIsHome = state.lastGoalIsHome
+        var lastGoalMinute = state.lastGoalMinute
+        var lastGoalNumber = state.lastGoalNumber
+        var lastTacticToast = state.lastTacticToast
+        var lastTacticToastMinutes = (state.lastTacticToastMinutes - 1).coerceAtLeast(0)
+        if (lastTacticToastMinutes == 0) lastTacticToast = null
+        var lastAttackHome: Boolean? = homeHasBall
+
+        var minuteMomentum = if (homeHasBall) Random.nextInt(14, 42) else -Random.nextInt(14, 42)
+
         // Attacking event chance per minute
-        val shotChance = if (homeHasBall) 0.15f * homeMent.attackMod else 0.15f * awayMent.attackMod
+        val shotChance = if (homeHasBall) 0.16f * homeMent.attackMod else 0.16f * awayMent.attackMod
         if (Random.nextFloat() < shotChance) {
             val attXI = if (homeHasBall) homeXI else awayXI
             val defXI = if (homeHasBall) awayXI else homeXI
             val attTeamName = if (homeHasBall) state.homeShort else state.awayShort
+            val attClubFullName = if (homeHasBall) state.homeName else state.awayName
+            val attClubId = if (homeHasBall) state.homeClubId else state.awayClubId
             val defKeeper = defXI.firstOrNull { it.group == PositionGroup.GK } ?: defXI.firstOrNull()
 
             val attForce = if (homeHasBall) homeStr else awayStr
             val defForce = (if (homeHasBall) awayDefBase * awayMent.defenseMod else homeDefBase * homeMent.defenseMod)
 
             val shooter = pickShooter(attXI)
+            val shooterNum = shooter?.let { if (it.group == PositionGroup.GK) 1 else (abs(it.id.hashCode()) % 19) + 2 } ?: 9
             val assister = attXI.filter { it.id != shooter?.id && it.group != PositionGroup.GK }.randomOrNull()
+            val attackTag = if (Random.nextFloat() < 0.45f) "SERANGAN BALIK" else "SERANGAN"
 
             if (homeHasBall) homeShots++ else awayShots++
             newBallX = Random.nextFloat() * 0.42f + 0.29f
             newBallY = if (homeHasBall) 0.10f else 0.90f
+            minuteMomentum = if (homeHasBall) Random.nextInt(52, 84) else -Random.nextInt(52, 84)
 
             val onTargetProb = (0.40f + (attForce - defForce) / 140f).coerceIn(0.24f, 0.68f)
             if (Random.nextFloat() < onTargetProb) {
@@ -147,13 +165,32 @@ object MatchEngine {
                     if (homeHasBall) homeGoals++ else awayGoals++
                     pGoals[shooter.id] = (pGoals[shooter.id] ?: 0) + 1
                     pRatings[shooter.id] = min(10.0f, (pRatings[shooter.id] ?: 6.5f) + 0.85f)
-                    if (assister != null && Random.nextFloat() < 0.78f) {
+                    val goalMsg = if (assister != null && Random.nextFloat() < 0.78f) {
                         pAssists[assister.id] = (pAssists[assister.id] ?: 0) + 1
                         pRatings[assister.id] = min(10.0f, (pRatings[assister.id] ?: 6.5f) + 0.45f)
-                        events.add(0, MatchEvent(nextMin, "GOAL", "GOL! $attTeamName — ${shooter.name} mencetak gol! (Assist: ${assister.name})", homeHasBall))
+                        "Gol ${shooter.name}! (Assist: ${assister.name})"
                     } else {
-                        events.add(0, MatchEvent(nextMin, "GOAL", "GOL! $attTeamName — Tembakan keras ${shooter.name} merobek jala!", homeHasBall))
+                        "Gol ${shooter.name}! Tembakan keras merobek jala!"
                     }
+                    events.add(
+                        0,
+                        MatchEvent(
+                            minute = nextMin,
+                            type = "GOAL",
+                            text = goalMsg,
+                            isHome = homeHasBall,
+                            tag = attackTag,
+                            playerName = shooter.name,
+                            playerNumber = shooterNum
+                        )
+                    )
+                    lastGoalScorer = shooter.name
+                    lastGoalClubName = attClubFullName
+                    lastGoalClubId = attClubId
+                    lastGoalIsHome = homeHasBall
+                    lastGoalMinute = nextMin
+                    lastGoalNumber = shooterNum
+                    minuteMomentum = if (homeHasBall) 100 else -100
                     scorers.add("$nextMin' ${shooter.name} ($attTeamName)")
                     newBallX = 0.5f
                     newBallY = 0.5f
@@ -164,11 +201,46 @@ object MatchEngine {
                     if (Random.nextFloat() < 0.42f) {
                         if (homeHasBall) homeCorners++ else awayCorners++
                     }
-                    events.add(0, MatchEvent(nextMin, "SAVE", "Peluang emas ${shooter?.name ?: attTeamName} ditepis ${defKeeper?.name ?: "kiper"}!", homeHasBall))
+                    events.add(
+                        0,
+                        MatchEvent(
+                            minute = nextMin,
+                            type = "SAVE",
+                            text = "${defKeeper?.name ?: "Kiper"} bereaksi terhadap tembakan dari ${shooter?.name ?: attTeamName} dan mencegah terjadinya gol.",
+                            isHome = homeHasBall,
+                            tag = attackTag,
+                            playerName = shooter?.name,
+                            playerNumber = shooterNum
+                        )
+                    )
+                    minuteMomentum = if (homeHasBall) 78 else -78
                 }
-            } else if (Random.nextFloat() < 0.35f) {
-                events.add(0, MatchEvent(nextMin, "CHANCE", "Sepakan ${shooter?.name ?: attTeamName} melebar tipis dari gawang.", homeHasBall))
+            } else if (Random.nextFloat() < 0.48f) {
+                val eventText = if (assister != null && shooter != null) {
+                    "${assister.name.substringAfterLast(" ")} memberi umpan terobosan ke ${shooter.name}"
+                } else {
+                    "Sepakan ${shooter?.name ?: attTeamName} melebar tipis dari gawang."
+                }
+                events.add(
+                    0,
+                    MatchEvent(
+                        minute = nextMin,
+                        type = "CHANCE",
+                        text = eventText,
+                        isHome = homeHasBall,
+                        tag = attackTag,
+                        playerName = shooter?.name,
+                        playerNumber = shooterNum
+                    )
+                )
             }
+        }
+
+        // Occasional opponent tactical toast matching broadcast overlay
+        if (lastTacticToast == null && Random.nextFloat() < 0.06f) {
+            val tactics = listOf("JEBAKAN OFFSIDE", "PRESSING TINGGI", "SERANGAN BALIK", "GARIS PERTAHANAN TINGGI")
+            lastTacticToast = tactics.random()
+            lastTacticToastMinutes = 5
         }
 
         // Fouls & cards
@@ -176,22 +248,23 @@ object MatchEngine {
             val isHomeFoul = Random.nextBoolean()
             if (isHomeFoul) homeFouls++ else awayFouls++
             val fouler = (if (isHomeFoul) homeXI else awayXI).filter { it.group != PositionGroup.GK }.randomOrNull()
+            val fNum = fouler?.let { (abs(it.id.hashCode()) % 19) + 2 }
             if (fouler != null && Random.nextFloat() < 0.30f) {
                 val yellows = (pYellows[fouler.id] ?: 0) + 1
                 pYellows[fouler.id] = yellows
                 pRatings[fouler.id] = max(4.5f, (pRatings[fouler.id] ?: 6.5f) - 0.3f)
                 if (yellows >= 2) {
                     pReds[fouler.id] = 1
-                    events.add(0, MatchEvent(nextMin, "RED", "KARTU MERAH! ${fouler.name} diusir keluar setelah kartu kuning kedua!", isHomeFoul))
+                    events.add(0, MatchEvent(nextMin, "RED", "KARTU MERAH! ${fouler.name} diusir keluar setelah kartu kuning kedua!", isHomeFoul, "KARTU MERAH", fouler.name, fNum))
                 } else {
-                    events.add(0, MatchEvent(nextMin, "YELLOW", "Kartu kuning untuk ${fouler.name} akibat pelanggaran taktis.", isHomeFoul))
+                    events.add(0, MatchEvent(nextMin, "YELLOW", "Kartu kuning untuk ${fouler.name} akibat pelanggaran taktis.", isHomeFoul, "PELANGGARAN", fouler.name, fNum))
                 }
             }
         }
 
         // Half-time note
         if (nextMin == 45) {
-            events.add(0, MatchEvent(45, "INFO", "Turun minum! Skor sementara ${state.homeShort} $homeGoals - $awayGoals ${state.awayShort}."))
+            events.add(0, MatchEvent(45, "INFO", "Turun minum! Skor sementara ${state.homeShort} $homeGoals - $awayGoals ${state.awayShort}.", tag = "BABAK PERTAMA"))
         }
 
         val finished = nextMin >= 90
@@ -205,9 +278,10 @@ object MatchEngine {
                 val mod = if (awayGoals > homeGoals) 0.3f else if (awayGoals < homeGoals) -0.25f else 0.05f
                 pRatings[p.id] = ((pRatings[p.id] ?: 6.5f) + mod).coerceIn(4.8f, 10.0f)
             }
-            events.add(0, MatchEvent(90, "FULLTIME", "Peluit panjang! Hasil akhir ${state.homeName} $homeGoals - $awayGoals ${state.awayName}."))
+            events.add(0, MatchEvent(90, "FULLTIME", "Peluit panjang! Hasil akhir ${state.homeName} $homeGoals - $awayGoals ${state.awayName}.", tag = "TERAKHIR"))
         }
 
+        val newMomentum = (state.momentumHistory + minuteMomentum).takeLast(34)
         val dots = buildDots(homeClub, awayClub, state.homeLineup, state.awayLineup, players, newBallX, newBallY)
 
         return state.copy(
@@ -236,7 +310,17 @@ object MatchEngine {
             playerYellows = pYellows,
             playerReds = pReds,
             playerRatings = pRatings,
-            finished = finished
+            finished = finished,
+            momentumHistory = newMomentum,
+            lastGoalScorer = lastGoalScorer,
+            lastGoalClubName = lastGoalClubName,
+            lastGoalClubId = lastGoalClubId,
+            lastGoalIsHome = lastGoalIsHome,
+            lastGoalMinute = lastGoalMinute,
+            lastGoalNumber = lastGoalNumber,
+            lastTacticToast = lastTacticToast,
+            lastTacticToastMinutes = lastTacticToastMinutes,
+            lastAttackHome = lastAttackHome
         )
     }
 

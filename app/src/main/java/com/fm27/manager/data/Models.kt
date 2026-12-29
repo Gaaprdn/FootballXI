@@ -358,7 +358,10 @@ data class MatchEvent(
     val minute: Int,
     val type: String, // "GOAL", "YELLOW", "RED", "SUB", "CHANCE", "SAVE", "INJURY", "INFO", "FULLTIME"
     val text: String,
-    val isHome: Boolean? = null
+    val isHome: Boolean? = null,
+    val tag: String? = null,
+    val playerName: String? = null,
+    val playerNumber: Int? = null
 )
 
 data class LiveMatchState(
@@ -402,7 +405,17 @@ data class LiveMatchState(
     val playerYellows: Map<String, Int> = emptyMap(),
     val playerReds: Map<String, Int> = emptyMap(),
     val playerRatings: Map<String, Float> = emptyMap(),
-    val finished: Boolean = false
+    val finished: Boolean = false,
+    val momentumHistory: List<Int> = emptyList(),
+    val lastGoalScorer: String? = null,
+    val lastGoalClubName: String? = null,
+    val lastGoalClubId: String? = null,
+    val lastGoalIsHome: Boolean? = null,
+    val lastGoalMinute: Int = 0,
+    val lastGoalNumber: Int = 9,
+    val lastTacticToast: String? = null,
+    val lastTacticToastMinutes: Int = 0,
+    val lastAttackHome: Boolean? = null
 ) {
     val homePossessionPct: Int
         get() {

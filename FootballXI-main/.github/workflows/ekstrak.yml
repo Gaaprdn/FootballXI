@@ -1,0 +1,48 @@
+name: Ekstrak ZIP Otomatis
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Ekstrak semua file .zip di root repo
+        run: |
+          shopt -s nullglob
+          zips=( *.zip )
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Tidak ada file .zip di root repo."
+            exit 0
+          fi
+          for z in "${zips[@]}"; do
+            echo "Mengekstrak: $z"
+            unzip -o "$z" -d .
+            rm -f "$z"
+          done
+          ls -la
+
+      - name: Commit & push hasil ekstrak ke repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan file baru."
+            exit 0
+          fi
+          git commit -m "chore: ekstrak otomatis file .zip ke repository [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}
